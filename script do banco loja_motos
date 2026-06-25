@@ -1,0 +1,200 @@
+DROP DATABASE IF EXISTS loja_motos;
+
+CREATE DATABASE loja_motos
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_unicode_ci;
+
+USE loja_motos;
+
+CREATE TABLE fabricantes (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE cores (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE tipos_motocicleta (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE motocicletas (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    modelo VARCHAR(100) NOT NULL,
+    ano INT NOT NULL,
+    cilindrada INT NOT NULL,
+    preco DECIMAL(10,2) NOT NULL,
+    quilometragem INT NOT NULL,
+    placa VARCHAR(10),
+    chassi VARCHAR(30),
+    fabricante_id INT NOT NULL,
+    cor_id INT NOT NULL,
+    tipo_id INT NOT NULL,
+
+    CONSTRAINT fk_motocicletas_fabricantes
+        FOREIGN KEY (fabricante_id)
+        REFERENCES fabricantes(id),
+
+    CONSTRAINT fk_motocicletas_cores
+        FOREIGN KEY (cor_id)
+        REFERENCES cores(id),
+
+    CONSTRAINT fk_motocicletas_tipos
+        FOREIGN KEY (tipo_id)
+        REFERENCES tipos_motocicleta(id)
+);
+
+CREATE TABLE clientes (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(150) NOT NULL,
+    cpf VARCHAR(14) NOT NULL,
+    email VARCHAR(150)
+);
+
+CREATE TABLE telefones_clientes (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    cliente_id INT NOT NULL,
+    telefone VARCHAR(20) NOT NULL,
+    tipo VARCHAR(50),
+
+    CONSTRAINT fk_telefones_clientes
+        FOREIGN KEY (cliente_id)
+        REFERENCES clientes(id)
+);
+
+CREATE TABLE enderecos_clientes (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    cliente_id INT NOT NULL,
+    cep VARCHAR(10),
+    rua VARCHAR(150) NOT NULL,
+    numero VARCHAR(20),
+    bairro VARCHAR(100),
+    cidade VARCHAR(100),
+    estado VARCHAR(2),
+
+    CONSTRAINT fk_enderecos_clientes
+        FOREIGN KEY (cliente_id)
+        REFERENCES clientes(id)
+);
+
+CREATE TABLE vendas (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    cliente_id INT NOT NULL,
+    data_venda DATE NOT NULL,
+    valor_total DECIMAL(10,2) NOT NULL,
+
+    CONSTRAINT fk_vendas_clientes
+        FOREIGN KEY (cliente_id)
+        REFERENCES clientes(id)
+);
+
+CREATE TABLE itens_venda_motocicleta (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    venda_id INT NOT NULL,
+    motocicleta_id INT NOT NULL,
+    quantidade INT NOT NULL,
+    valor_unitario DECIMAL(10,2) NOT NULL,
+    subtotal DECIMAL(10,2) NOT NULL,
+
+    CONSTRAINT fk_itens_venda_motocicleta_vendas
+        FOREIGN KEY (venda_id)
+        REFERENCES vendas(id),
+
+    CONSTRAINT fk_itens_venda_motocicleta_motocicletas
+        FOREIGN KEY (motocicleta_id)
+        REFERENCES motocicletas(id)
+);
+
+INSERT INTO fabricantes (nome) VALUES
+('Honda'),
+('Yamaha'),
+('Suzuki'),
+('Kawasaki'),
+('Harley-Davidson'),
+('Dafra'),
+('Shineray'),
+('BMW'),
+('Ducati');
+
+INSERT INTO cores (nome) VALUES
+('Preta'),
+('Branca'),
+('Vermelha'),
+('Azul'),
+('Prata'),
+('Verde'),
+('Amarela');
+
+INSERT INTO tipos_motocicleta (nome) VALUES
+('Urbana'),
+('Scooter'),
+('Esportiva'),
+('Naked'),
+('Custom'),
+('Cross');
+
+INSERT INTO motocicletas 
+(modelo, ano, cilindrada, preco, quilometragem, placa, chassi, fabricante_id, cor_id, tipo_id) 
+VALUES
+('CG 160 Fan', 2024, 160, 16500.00, 0, 'ABC1A01', 'CHASSI0001HONDA', 1, 1, 1),
+('Biz 125', 2023, 125, 14500.00, 3500, 'ABC1A02', 'CHASSI0002HONDA', 1, 2, 2),
+('CB 600F Hornet', 2012, 600, 38500.00, 42000, 'ABC1A03', 'CHASSI0003HONDA', 1, 1, 4),
+('Fazer 250', 2024, 250, 23900.00, 0, 'ABC1A04', 'CHASSI0004YAMAHA', 2, 3, 1),
+('MT-03', 2023, 321, 32900.00, 8000, 'ABC1A05', 'CHASSI0005YAMAHA', 2, 4, 4),
+('YZ 250F', 2022, 250, 48900.00, 1200, 'ABC1A06', 'CHASSI0006YAMAHA', 2, 5, 6),
+('Burgman 125', 2020, 125, 10500.00, 18000, 'ABC1A07', 'CHASSI0007SUZUKI', 3, 5, 2),
+('GSX-R1000', 2021, 1000, 79900.00, 9000, 'ABC1A08', 'CHASSI0008SUZUKI', 3, 4, 3),
+('Ninja 400', 2024, 400, 38900.00, 0, 'ABC1A09', 'CHASSI0009KAWASAKI', 4, 6, 3),
+('Z900', 2023, 900, 58900.00, 6000, 'ABC1A10', 'CHASSI0010KAWASAKI', 4, 1, 4),
+('Iron 883', 2021, 883, 67900.00, 15000, 'ABC1A11', 'CHASSI0011HARLEY', 5, 1, 5),
+('Fat Boy 114', 2022, 1868, 129900.00, 7000, 'ABC1A12', 'CHASSI0012HARLEY', 5, 5, 5),
+('Apache RTR 200', 2023, 200, 17900.00, 5000, 'ABC1A13', 'CHASSI0013DAFRA', 6, 3, 1),
+('Citycom 300i', 2022, 300, 24900.00, 11000, 'ABC1A14', 'CHASSI0014DAFRA', 6, 2, 2),
+('Worker 125', 2024, 125, 8900.00, 0, 'ABC1A15', 'CHASSI0015SHINERAY', 7, 1, 1),
+('Jet 125', 2023, 125, 9900.00, 2500, 'ABC1A16', 'CHASSI0016SHINERAY', 7, 7, 1),
+('G 310 R', 2023, 313, 34900.00, 4000, 'ABC1A17', 'CHASSI0017BMW', 8, 4, 4),
+('S 1000 RR', 2024, 999, 119900.00, 0, 'ABC1A18', 'CHASSI0018BMW', 8, 2, 3),
+('Monster 797', 2021, 803, 54900.00, 13000, 'ABC1A19', 'CHASSI0019DUCATI', 9, 3, 4),
+('Panigale V2', 2024, 955, 112900.00, 0, 'ABC1A20', 'CHASSI0020DUCATI', 9, 3, 3);
+
+INSERT INTO clientes (nome, cpf, email) VALUES
+('Carlos Henrique Souza', '123.456.789-10', 'carlos@email.com'),
+('Mariana Oliveira Lima', '234.567.890-11', 'mariana@email.com'),
+('Rafael Santos Pereira', '345.678.901-12', 'rafael@email.com'),
+('Juliana Martins Costa', '456.789.012-13', 'juliana@email.com');
+
+INSERT INTO telefones_clientes (cliente_id, telefone, tipo) VALUES
+(1, '(11) 99999-1111', 'WhatsApp'),
+(1, '(11) 3333-1111', 'Residencial'),
+(2, '(11) 98888-2222', 'WhatsApp'),
+(3, '(11) 97777-3333', 'Celular'),
+(4, '(11) 96666-4444', 'Celular');
+
+INSERT INTO enderecos_clientes 
+(cliente_id, cep, rua, numero, bairro, cidade, estado) 
+VALUES
+(1, '02510-000', 'Rua das Palmeiras', '120', 'Casa Verde', 'São Paulo', 'SP'),
+(2, '02020-000', 'Avenida Cruzeiro do Sul', '850', 'Santana', 'São Paulo', 'SP'),
+(3, '03030-000', 'Rua Oriente', '45', 'Brás', 'São Paulo', 'SP'),
+(4, '05050-000', 'Rua Clélia', '700', 'Lapa', 'São Paulo', 'SP');
+
+INSERT INTO vendas (cliente_id, data_venda, valor_total) VALUES
+(1, '2025-02-10', 16500.00),
+(2, '2025-02-15', 32900.00),
+(3, '2025-03-05', 38900.00),
+(4, '2025-03-20', 67900.00),
+(1, '2025-04-12', 24800.00);
+
+INSERT INTO itens_venda_motocicleta 
+(venda_id, motocicleta_id, quantidade, valor_unitario, subtotal) 
+VALUES
+(1, 1, 1, 16500.00, 16500.00),
+(2, 5, 1, 32900.00, 32900.00),
+(3, 9, 1, 38900.00, 38900.00),
+(4, 11, 1, 67900.00, 67900.00),
+(5, 15, 1, 8900.00, 8900.00),
+(5, 16, 1, 9900.00, 9900.00),
+(5, 7, 1, 6000.00, 6000.00);
